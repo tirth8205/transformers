@@ -314,6 +314,14 @@ def _get_adamw_anyprecision(ctx: OptimizerContext) -> tuple[Any, dict[str, Any]]
 
 def _get_sgd(ctx: OptimizerContext) -> tuple[Any, dict[str, Any]]:
     """Get SGD optimizer."""
+    sgd_kwargs = {}
+    if "momentum" in ctx.optim_args:
+        sgd_kwargs["momentum"] = float(ctx.optim_args["momentum"])
+    if "dampening" in ctx.optim_args:
+        sgd_kwargs["dampening"] = float(ctx.optim_args["dampening"])
+    if "nesterov" in ctx.optim_args:
+        sgd_kwargs["nesterov"] = ctx.optim_args["nesterov"].lower() in ("true", "1", "yes")
+    ctx.optimizer_kwargs.update(sgd_kwargs)
     return torch.optim.SGD, ctx.optimizer_kwargs
 
 
